@@ -2048,3 +2048,11 @@ body.no-ui-icons .ui-icon { display: none; }
   line-height: 20px;
   text-align: center;
 }
+
+/* TapTap Play 宿主安全区：固定行动栏在竖屏避开右侧/底部宿主栏 */
+@media (max-width: 639px) and (orientation: portrait) {
+  .tap-play .actionbar {
+    left: var(--safe-area-inset-left, 0px);
+    right: var(--safe-area-inset-right, 0px);
+  }
+}

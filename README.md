@@ -4,6 +4,7 @@
 > 纯像素风 · 离线单页 · 玩家 vs AI 庄家 · 三档性格对手。
 
 - 在线试玩：https://bust-relay-21.funkygod.vip/
+- TapTap Play 社区版：https://play.taptap.com/p/8p4m9v-bust-relay-21
 - 开源仓库：https://github.com/FunkyGod/bust-relay-21
 - License: MIT
 

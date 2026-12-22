@@ -195,6 +195,13 @@
     return !!(window.xhs && window.xhs.miniTool);
   }
   function lsGet(key, def) {
+    // TapTap Play 宿主存储（沙箱 iframe 中无 localStorage）
+    if (window.__TAP_STORE__) {
+      try {
+        var tv = window.__TAP_STORE__.getItem(key);
+        return tv == null ? def : tv;
+      } catch (e) { return def; }
+    }
     // 小工具容器内不使用 localStorage；偏好仅在本次会话内存中保留
     if (inMiniTool()) {
       return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : def;
@@ -205,6 +212,10 @@
     } catch (e) { return def; }
   }
   function lsSet(key, val) {
+    if (window.__TAP_STORE__) {
+      try { window.__TAP_STORE__.setItem(key, String(val)); } catch (e) { /* ignore */ }
+      return;
+    }
     if (inMiniTool()) {
       memStore[key] = String(val);
       return;
@@ -236,7 +247,14 @@
   var START_CHIPS = 200;
 
   function $(id) { return document.getElementById(id); }
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var platformEpoch = 0;
+  var platformFastDeal = false;
+  function sleep(ms) {
+    return new Promise(function (r) {
+      var epoch = platformEpoch;
+      setTimeout(function () { if (epoch === platformEpoch) r(); }, ms);
+    });
+  }
   function signed(n) { return (n > 0 ? '+' : '') + n; }
   function pickLine(arr) {
     ui.lineSeq++;
@@ -247,6 +265,7 @@
   /* ============================================================
    * 初始化
    * ============================================================ */
+  var readyFlag = false;
   function init() {
     game = G.createGame({ personality: 'medium' });
     var savedMax = parseInt(lsGet('bd21_maxchips', '200'), 10);
@@ -264,6 +283,7 @@
       window.addEventListener('resize', onResize);
       log('欢迎来到《21点：爆点转嫁》！选择对手与下注，开始第一局。', 'sys');
       renderAll();
+      readyFlag = true;
     });
   }
 
@@ -492,6 +512,17 @@
     }
     var vw = window.innerWidth || 960;
     var vh = window.innerHeight || 540;
+    var vpEl = $('viewport');
+    if (vpEl) {
+      var cs = null;
+      try { cs = window.getComputedStyle(vpEl); } catch (e) { cs = null; }
+      if (cs) {
+        var availW = vpEl.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+        var availH = vpEl.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+        if (availW > 0) vw = availW;
+        if (availH > 0) vh = availH;
+      }
+    }
     var s = Math.min(vw / 640, vh / 360);
     if (s >= 1) s = Math.floor(s);
     if (s < 1) s = 1; // 桌面分支不再使用小数缩放（ART-11）
@@ -1573,6 +1604,15 @@
     ui.reveal = { player: 0, ai: 0 };
     renderAll();
     mobileScrollTo($('tableZone'), 'start');
+    if (platformFastDeal) {
+      platformFastDeal = false;
+      ui.reveal = null;
+      ui.newCardIds = [];
+      ui.busy = false;
+      renderAll();
+      mobileScrollTo($('playerZone'), 'start');
+      return;
+    }
     await sleep(180);
 
     for (var i = 0; i < 3; i++) {
@@ -2062,6 +2102,47 @@
     });
   }
 
+  function resetForPlatform(chips, maxChips, personality, fastDeal) {
+    platformEpoch++;
+    platformFastDeal = !!fastDeal;
+    var prev = game ? game.personality : 'medium';
+    game = G.createGame({ chips: chips, personality: personality || prev });
+    if (maxChips != null) game.maxChips = Math.max(game.maxChips || 0, maxChips);
+    ui.busy = false;
+    ui.modal = null;
+    ui.showResult = false;
+    ui.reveal = null;
+    ui.newCardIds = [];
+    ui.flipCardId = null;
+    ui.bubble = null;
+    ui.bustFx = null;
+    ui.logLastId = 0;
+    ui.selectedBet = 20;
+    ui.lastChips = game.chips;
+    if (ui.bubbleTimer) { clearTimeout(ui.bubbleTimer); ui.bubbleTimer = null; }
+    if (ui.toastTimer) { clearTimeout(ui.toastTimer); ui.toastTimer = null; }
+    var toastEl = $('toast'); if (toastEl) toastEl.classList.add('hidden');
+    var modalRoot = $('modalRoot'); if (modalRoot) modalRoot.classList.add('hidden');
+    adjustSelectedBet();
+    renderAll();
+    return game;
+  }
+
+  function selectBet(b) {
+    b = parseInt(b, 10);
+    if (G.BET_OPTIONS.indexOf(b) === -1) return false;
+    if (b > game.chips) return false;
+    ui.selectedBet = b;
+    renderAll();
+    return true;
+  }
+
+  function setMuted(muted) {
+    Sfx.enabled = !muted;
+    if (Sfx.enabled) Sfx.init();
+    renderTop();
+  }
+
   // 调试/自动化测试句柄（不影响游戏逻辑）
   window.__BD21 = {
     getState: function () { return game; },
@@ -2074,7 +2155,13 @@
     onConcede: onConcede,
     onNext: onNext,
     renderAll: renderAll,
-    assets: function () { return A.ok; }
+    assets: function () { return A.ok; },
+    isReady: function () { return readyFlag; },
+    selectBet: selectBet,
+    resetForPlatform: resetForPlatform,
+    setMuted: setMuted,
+    unlockAudio: function () { Sfx.init(); },
+    evalHand: function (cards) { return G.evaluateHand(cards); }
   };
 
   if (document.readyState === 'loading') {
