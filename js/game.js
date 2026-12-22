@@ -745,6 +745,7 @@
     }
     for (i = 0; i < n; i++) {
       var card = cards[i];
+      if (!card) continue;
       var faceUp = opts.isAI ? (i !== game.hiddenIndex || game.revealAI) : true;
       var el = makeCardEl(card, faceUp, mobile);
       var pos = positions[i];
@@ -814,7 +815,7 @@
 
   function renderHands() {
     // 玩家
-    var pCount = ui.reveal ? ui.reveal.player : game.playerHand.length;
+    var pCount = ui.reveal ? Math.min(ui.reveal.player, game.playerHand.length) : game.playerHand.length;
     $('playerZone').classList.toggle('empty-hand', pCount === 0);
     var selecting = false, legal = [], best = [];
     if ((game.phase === 'playerBust' || game.phase === 'playerForcedBust') && !ui.busy) {
@@ -826,7 +827,7 @@
       remaining: selecting ? info.remainingByIndex : null
     });
     // 对手
-    var aCount = ui.reveal ? ui.reveal.ai : game.aiHand.length;
+    var aCount = ui.reveal ? Math.min(ui.reveal.ai, game.aiHand.length) : game.aiHand.length;
     renderHandInto($('aiHand'), game.aiHand, aCount, {
       isAI: true, handY: OPP_CARD_Y, selecting: false, legal: [], best: []
     });
@@ -916,8 +917,10 @@
     ds.innerHTML = '';
     if (game.discard.length) {
       var top = game.discard[game.discard.length - 1];
-      var ce = makeCardEl(top, true);
-      ds.appendChild(ce);
+      if (top) {
+        var ce = makeCardEl(top, true);
+        ds.appendChild(ce);
+      }
     }
     $('discardLabel').textContent = '弃牌 ' + game.discard.length;
 
@@ -1274,6 +1277,7 @@
   var bannerSeq = 0;
   function showBanner(text, color, duration) {
     var el = $('fxBanner');
+    var epoch = platformEpoch;
     bannerSeq++;
     var seq = bannerSeq;
     el.textContent = text;
@@ -1286,7 +1290,8 @@
         if (seq === bannerSeq) {
           el.className = 'fx-banner hidden';
         }
-        resolve();
+        // 平台重置/换局（resetForPlatform）后旧动画链不再恢复，避免改写新局 UI 状态
+        if (epoch === platformEpoch) resolve();
       }, duration || 800);
     });
   }
@@ -1493,6 +1498,7 @@
   }
 
   function flyCardToDiscard(card, fromPt, toPt) {
+    if (!card) return;
     var mobile = isMobileLayout();
     var w = mobile ? 64 : 32, h = mobile ? 96 : 48;
     if (mobile) {
@@ -2109,6 +2115,10 @@
   function resetForPlatform(chips, maxChips, personality, fastDeal) {
     platformEpoch++;
     platformFastDeal = !!fastDeal;
+    hideBanner();
+    var fxLayerEl = $('fxLayer');
+    if (fxLayerEl) fxLayerEl.innerHTML = '';
+    try { $('fxBanner').className = 'fx-banner hidden'; } catch (e) { /* ignore */ }
     var prev = game ? game.personality : 'medium';
     game = G.createGame({ chips: chips, personality: personality || prev });
     if (maxChips != null) game.maxChips = Math.max(game.maxChips || 0, maxChips);
