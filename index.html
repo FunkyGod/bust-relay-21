@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>21点：爆点转嫁</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgUlEQVR42mNgoDYQYpf/D8Nf3j8EY2Qxgpr/X3EHY5hmGIaJ4zQEptn+wf//Utx6WDFOQ4jRjNcQmAEgBcjOhmlCZsMMwTAAXRGMj24YTAzFAGRFxLgAJo/TAHR/EzQA2QvoLsDlIpyBSAzGGQvEGEIwLeAzhOjUSFZSpkpmIgcAACiIeo8xfFrVAAAAAElFTkSuQmCC">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="stage-inner" class="stage-inner">
+      <canvas id="bgCanvas" width="640" height="360"></canvas>
+
+      <!-- 顶栏 -->
+      <header class="topbar">
+        <div class="title-wrap">
+          <span class="logo-mini" id="logoMini"></span>
+          <span class="title">爆点转嫁·21</span>
+        </div>
+        <div class="stats">
+          <span class="stat">第 <b id="topRound">1</b> 局</span>
+          <span class="stat">筹码 <b id="topChips" class="gold">200</b></span>
+          <span class="stat">下注 <b id="topBet">20</b></span>
+          <span class="stat">最高 <b id="topMax">200</b></span>
+        </div>
+        <div class="top-actions">
+          <button id="btnSound" class="btn-mini" type="button" title="音效开关">音效:开</button>
+          <button id="btnRules" class="btn-mini" type="button" title="规则说明">规则</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- 主牌桌 -->
+        <main class="board">
+          <!-- 对手区 -->
+          <section class="zone opp-zone" id="oppZone">
+            <div class="avatar-frame" id="oppAvatarFrame"></div>
+            <div class="info opp-info">
+              <div class="info-row name-row">
+                <span class="pname" id="oppName">老K</span>
+                <span class="ptag" id="oppTag">普通</span>
+              </div>
+              <div class="info-row score-row">
+                <span class="label" id="aiLabel">点数</span>
+                <b id="aiScore">?</b>
+                <span id="aiSoft" class="soft-tag"></span>
+                <span id="aiBadge" class="badge"></span>
+              </div>
+              <div class="info-row token-row">
+                <span class="token" id="aiToken"><i class="token-icon"></i><span class="token-text">令牌×1</span></span>
+              </div>
+            </div>
+            <div class="hand-wrap">
+              <div class="hand ai-hand" id="aiHand"></div>
+              <div class="opp-select" id="oppSelect"></div>
+            </div>
+          </section>
+
+          <!-- 中央牌桌 -->
+          <section class="zone table-zone" id="tableZone">
+            <div class="pile deck-pile" id="deckPile">
+              <div class="mini-deck" id="miniDeck"></div>
+              <div class="pile-label" id="deckLabel">牌堆 52</div>
+            </div>
+            <div class="pile discard-pile" id="discardPile">
+              <div class="discard-slot" id="discardSlot"></div>
+              <div class="pile-label" id="discardLabel">弃牌 0</div>
+            </div>
+            <div class="table-center">
+              <div id="bubble" class="bubble hidden"></div>
+              <div id="betLogo" class="bet-logo">
+                <img id="logoImg" alt="BUST RELAY 21">
+              </div>
+              <div id="potRow" class="pot-row">
+                <span class="pot-chip" id="potChip"></span>
+                <span class="pot-text">底池 <b id="potValue">0</b></span>
+                <span class="pot-tags" id="potTags"></span>
+              </div>
+              <div id="hintRow" class="hint-row">选择下注，开始对局</div>
+            </div>
+            <div id="resultPanel" class="result-panel hidden"></div>
+          </section>
+
+          <!-- 玩家区 -->
+          <section class="zone player-zone" id="playerZone">
+            <div class="avatar-frame" id="playerAvatarFrame"></div>
+            <div class="info player-info">
+              <div class="info-row name-row">
+                <span class="pname">你</span>
+                <span class="ptag ptag-player">挑战者</span>
+              </div>
+              <div class="info-row score-row">
+                <span class="label">点数</span>
+                <b id="playerScore">-</b>
+                <span id="playerSoft" class="soft-tag"></span>
+                <span id="playerBadge" class="badge"></span>
+              </div>
+              <div class="info-row token-row">
+                <span class="token" id="playerToken"><i class="token-icon"></i><span class="token-text">令牌×1</span></span>
+              </div>
+            </div>
+            <div class="hand-wrap">
+              <div class="hand player-hand" id="playerHand"></div>
+            </div>
+          </section>
+        </main>
+
+        <!-- 侧栏日志 -->
+        <aside class="sidebar">
+          <div class="sidebar-head"><span>行动日志</span><span class="sidebar-head-right"><span class="dim" id="logCount"></span><button type="button" class="log-toggle" id="btnLogToggle" aria-expanded="true" aria-controls="logList">收起</button></span></div>
+          <div class="log-list" id="logList"></div>
+        </aside>
+      </div>
+
+      <!-- 底部行动区 -->
+      <footer class="actionbar">
+        <div class="act-status">
+          <div id="phaseLabel" class="phase-label">请选择下注</div>
+          <div id="phaseSub" class="phase-sub">初始筹码 200</div>
+        </div>
+        <div class="controls" id="betControls">
+          <span class="bet-label">下注</span>
+          <button class="bet-btn" type="button" data-bet="10"><i class="chip-sprite chip-f0"></i><span>10</span></button>
+          <button class="bet-btn selected" type="button" data-bet="20"><i class="chip-sprite chip-f1"></i><span>20</span></button>
+          <button class="bet-btn" type="button" data-bet="50"><i class="chip-sprite chip-f2"></i><span>50</span></button>
+          <button id="btnStart" class="btn btn-gold btn-start" type="button">开始对局 <kbd>空格</kbd></button>
+        </div>
+        <div class="controls hidden" id="playControls">
+          <button id="btnHit" class="btn btn-cyan" type="button"><i class="ui-icon ic-hit"></i>加牌<kbd>H</kbd></button>
+          <button id="btnStand" class="btn btn-magenta" type="button"><i class="ui-icon ic-stand"></i>停牌<kbd>S</kbd></button>
+          <button id="btnPeek" class="btn btn-purple" type="button"><i class="ui-icon ic-peek"></i>偷看<em class="cost">2</em><kbd>P</kbd></button>
+          <button id="btnTransfer" class="btn btn-gold hidden" type="button"><i class="ui-icon ic-transfer"></i><span id="transferLabel">转嫁</span></button>
+          <button id="btnConcede" class="btn btn-red hidden" type="button"><i class="ui-icon ic-concede"></i>认输</button>
+        </div>
+        <div class="controls hidden" id="resultControls">
+          <button id="btnNext" class="btn btn-gold btn-start" type="button">下一局 <kbd>空格</kbd></button>
+        </div>
+      </footer>
+
+      <!-- 特效层 -->
+      <div id="fxLayer" class="fx-layer"></div>
+      <canvas id="fxCanvas" width="640" height="360"></canvas>
+      <div id="fxBanner" class="fx-banner hidden"></div>
+      <div id="flash" class="flash"></div>
+      <div id="crt" class="crt"></div>
+      <div id="toast" class="toast hidden"></div>
+      <div id="modalRoot" class="modal-root hidden"></div>
+    </div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

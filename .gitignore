@@ -1,0 +1,14 @@
+# 本地临时与构建产物
+.tmp/
+release/
+node_modules/
+.DS_Store
+
+# 浏览器测试产物
+tests/ui/*.log
+tests/ui/*.json
+tests/ui/screenshots/
+
+# TapTap Play 本地自检输出
+.xd-quality/
+**/.xd-quality/
