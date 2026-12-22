@@ -2056,3 +2056,6 @@ body.no-ui-icons .ui-icon { display: none; }
     right: var(--safe-area-inset-right, 0px);
   }
 }
+
+/* TapTap Play 宿主：隐藏日志侧栏（信息流内聚焦牌桌），避免 HUD 贴近底部安全区 */
+.tap-play .sidebar { display: none; }

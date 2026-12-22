@@ -484,12 +484,16 @@
   }
 
   // 窄屏滚动辅助：让关键区域保持在视口内（桌面端无操作）
+  function isTapPlayHost() {
+    return !!(document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('tap-play'));
+  }
   function mobileScrollTo(el, block) {
+    if (isTapPlayHost()) return;
     if (!isMobileLayout() || isLandscapeMobile() || !el || !el.scrollIntoView) return;
     try { el.scrollIntoView({ block: block || 'center', inline: 'nearest' }); } catch (e) { /* ignore */ }
   }
   function mobileScrollTop() {
-    if (!isMobileLayout()) return;
+    if (isTapPlayHost() || !isMobileLayout()) return;
     try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
   }
 
