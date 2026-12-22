@@ -20,7 +20,7 @@ const results = [];
 
 for (const cfg of configs) {
   await cdp.setViewport(cfg.w, cfg.h, { mobile: cfg.mobile });
-  await cdp.navigate(new URL('../../../index.html', import.meta.url).href);
+  await cdp.navigate(new URL('../../index.html', import.meta.url).href);
   await cdp.waitFor('window.__BD21 && document.querySelectorAll(".opp-btn").length===3 && __BD21.getState().log.length>=1', { timeout: 15000 });
   await cdp.evaluate(`(() => { document.querySelector('.bet-btn[data-bet="10"]').click(); document.getElementById('btnStart').click(); })()`);
   await cdp.waitFor('!__BD21.getUi().busy && __BD21.getState().playerHand.length===3', { timeout: 15000 });

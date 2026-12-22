@@ -10,7 +10,7 @@ import { launchChrome, startHttpServer, getFreePort, sleep } from './cdp.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(__filename), '../..');
-const FILE_URL = new URL('../../../index.html', import.meta.url).href;
+const FILE_URL = new URL('../../index.html', import.meta.url).href;
 const SHOTS = path.join(ROOT, 'tests/ui/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -324,7 +324,7 @@ try {
   const failedImgs = h.allImgs.filter((i) => !i.ok);
   const layout = await cdp.evaluate('__T.layout()');
   const reqs = [...cdp.requestUrls];
-  const external = reqs.filter((u) => !(u.startsWith(new URL('../../../', import.meta.url).href) || u.startsWith('data:')));
+  const external = reqs.filter((u) => !(u.startsWith(new URL('../../', import.meta.url).href) || u.startsWith('data:')));
   const failedResp = cdp.responses.filter((r) => r.status >= 400);
   const ok = s.phase === 'betting' && s.chips === 200 && s.round === 0 && s.maxChips === 200 &&
     h.title === '21点：爆点转嫁' && h.h1 === '爆点转嫁·21' && h.oppName === '老K' && h.oppTag === '普通' &&

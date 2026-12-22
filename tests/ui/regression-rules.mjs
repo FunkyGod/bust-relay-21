@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { launchChrome } from './cdp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const FILE_URL = new URL('../../../index.html', import.meta.url).href;
+const FILE_URL = new URL('../../index.html', import.meta.url).href;
 const SHOTS = path.join(ROOT, 'tests/ui/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 

@@ -3,6 +3,10 @@
 > 起手 3 张牌，超过 21 点不再立刻输——弃 1 张牌、付 60% 注（3/5 注），把“强制摸 1 张”这颗烫手山芋甩给对手。  
 > 纯像素风 · 离线单页 · 玩家 vs AI 庄家 · 三档性格对手。
 
+- 在线试玩：https://bust-relay-21.funkygod.vip/
+- 开源仓库：https://github.com/FunkyGod/bust-relay-21
+- License: MIT
+
 
 ## 立即开始
 
@@ -64,6 +68,7 @@
 ```
 index.html              页面骨架（逻辑舞台 640×360）
 css/style.css           纯像素 UI 样式与 steps() 帧动效
+js/compat.js            Chrome 61 兼容基线检测（flex gap / focus-visible 回退）
 js/core.js              纯规则逻辑（无 DOM，浏览器/Node 双用，可注入 RNG）
 js/sprites.js           像素素材加载与 Canvas 精灵裁切/绘制
 js/game.js              交互、动画、音效、日志、规则弹窗、响应式缩放

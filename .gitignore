@@ -1,4 +1,6 @@
 # 本地临时与构建产物
+.skill/
+platforms/
 .tmp/
 release/
 node_modules/

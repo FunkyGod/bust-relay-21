@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { launchChrome, sleep } from './cdp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const URL = new URL('../../../index.html', import.meta.url).href;
+const PAGE_URL = new URL('../../index.html', import.meta.url).href;
 const SHOTS = path.join(ROOT, 'tests/ui/screenshots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -23,7 +23,7 @@ await cdp.setViewport(1280, 720, { mobile: false });
 
 async function loadApp(w = 1280, h = 720, mobile = false) {
   await cdp.setViewport(w, h, { mobile });
-  await cdp.navigate(URL);
+  await cdp.navigate(PAGE_URL);
   await cdp.waitFor(`window.__BD21 && document.querySelectorAll('.opp-btn').length === 3 && __BD21.getState().log.length >= 1`, { timeout: 15000, desc: 'app init' });
 }
 

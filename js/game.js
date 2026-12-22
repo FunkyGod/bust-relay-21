@@ -190,13 +190,25 @@
   /* ============================================================
    * 存储
    * ============================================================ */
+  var memStore = {};
+  function inMiniTool() {
+    return !!(window.xhs && window.xhs.miniTool);
+  }
   function lsGet(key, def) {
+    // 小工具容器内不使用 localStorage；偏好仅在本次会话内存中保留
+    if (inMiniTool()) {
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : def;
+    }
     try {
       var v = window.localStorage.getItem(key);
       return v == null ? def : v;
     } catch (e) { return def; }
   }
   function lsSet(key, val) {
+    if (inMiniTool()) {
+      memStore[key] = String(val);
+      return;
+    }
     try { window.localStorage.setItem(key, String(val)); } catch (e) { /* ignore */ }
   }
 

@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>21点：爆点转嫁</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgUlEQVR42mNgoDYQYpf/D8Nf3j8EY2Qxgpr/X3EHY5hmGIaJ4zQEptn+wf//Utx6WDFOQ4jRjNcQmAEgBcjOhmlCZsMMwTAAXRGMj24YTAzFAGRFxLgAJo/TAHR/EzQA2QvoLsDlIpyBSAzGGQvEGEIwLeAzhOjUSFZSpkpmIgcAACiIeo8xfFrVAAAAAElFTkSuQmCC">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+<noscript><div class="noscript-tip">请启用 JavaScript 以开始对局。本游戏为离线单页，不依赖网络。</div></noscript>
 <div id="viewport">
   <div id="stage">
     <div id="stage-inner" class="stage-inner">
@@ -150,8 +151,9 @@
     </div>
   </div>
 </div>
-<script src="js/core.js"></script>
-<script src="js/sprites.js"></script>
-<script src="js/game.js"></script>
+<script defer src="./js/compat.js"></script>
+<script defer src="./js/core.js"></script>
+<script defer src="./js/sprites.js"></script>
+<script defer src="./js/game.js"></script>
 </body>
 </html>
